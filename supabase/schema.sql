@@ -23,7 +23,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- ---------------------------------------------------------------------
 -- 1. LABORATORIES TABLE (Master Facility Database)
 -- ---------------------------------------------------------------------
-CREATE TABLE laboratories (
+CREATE TABLE IF NOT EXISTS laboratories (
     id VARCHAR(50) PRIMARY KEY,
     code VARCHAR(20) UNIQUE NOT NULL,
     name VARCHAR(255) NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE laboratories (
 -- ---------------------------------------------------------------------
 -- 2. SECTIONS TABLE (Testing Laboratories Sub-Sections)
 -- ---------------------------------------------------------------------
-CREATE TABLE sections (
+CREATE TABLE IF NOT EXISTS sections (
     id VARCHAR(50) PRIMARY KEY,
     lab_id VARCHAR(50) REFERENCES laboratories(id) ON DELETE SET NULL,
     code VARCHAR(20) UNIQUE NOT NULL,
@@ -46,7 +46,7 @@ CREATE TABLE sections (
 -- ---------------------------------------------------------------------
 -- 3. PERSONNEL TABLE (Staff & Persona Role Accounts)
 -- ---------------------------------------------------------------------
-CREATE TABLE personnel (
+CREATE TABLE IF NOT EXISTS personnel (
     id VARCHAR(50) PRIMARY KEY,
     personnel_code VARCHAR(50) UNIQUE NOT NULL,
     name VARCHAR(255) NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE personnel (
 -- ---------------------------------------------------------------------
 -- 4. MASTER_DATA TABLE (Central Dynamic Categories Registry)
 -- ---------------------------------------------------------------------
-CREATE TABLE master_data (
+CREATE TABLE IF NOT EXISTS master_data (
     id BIGSERIAL PRIMARY KEY,
     category VARCHAR(100) NOT NULL, -- 'laboratories', 'sampleTypes', 'standards', 'testTypes', 'testParameters'
     item_value VARCHAR(255) NOT NULL,
@@ -73,7 +73,7 @@ CREATE TABLE master_data (
 -- ---------------------------------------------------------------------
 -- 5. SAMPLES TABLE (Core Sample Batch Registry)
 -- ---------------------------------------------------------------------
-CREATE TABLE samples (
+CREATE TABLE IF NOT EXISTS samples (
     id VARCHAR(100) PRIMARY KEY,
     product VARCHAR(255) NOT NULL,
     applicant VARCHAR(255) NOT NULL,
@@ -121,7 +121,7 @@ CREATE TABLE samples (
 -- ---------------------------------------------------------------------
 -- 6. TEST_REQUESTS TABLE (Formal Internal TR Entries)
 -- ---------------------------------------------------------------------
-CREATE TABLE test_requests (
+CREATE TABLE IF NOT EXISTS test_requests (
     id VARCHAR(100) PRIMARY KEY,
     sample_id VARCHAR(100) REFERENCES samples(id) ON DELETE CASCADE,
     product VARCHAR(255) NOT NULL,
@@ -140,7 +140,7 @@ CREATE TABLE test_requests (
 -- ---------------------------------------------------------------------
 -- 7. TEST_REPORTS TABLE (Issued & Verified Certificates)
 -- ---------------------------------------------------------------------
-CREATE TABLE test_reports (
+CREATE TABLE IF NOT EXISTS test_reports (
     id VARCHAR(100) PRIMARY KEY,
     sample_id VARCHAR(100) REFERENCES samples(id) ON DELETE CASCADE,
     report_number VARCHAR(100) UNIQUE NOT NULL,
@@ -157,7 +157,7 @@ CREATE TABLE test_reports (
 -- ---------------------------------------------------------------------
 -- 8. SERIES_TRACKERS TABLE (Product Group Series Trackers)
 -- ---------------------------------------------------------------------
-CREATE TABLE series_trackers (
+CREATE TABLE IF NOT EXISTS series_trackers (
     id VARCHAR(100) PRIMARY KEY,
     product VARCHAR(255) NOT NULL,
     applicant VARCHAR(255) NOT NULL,
@@ -172,7 +172,7 @@ CREATE TABLE series_trackers (
 -- ---------------------------------------------------------------------
 -- 9. CLARIFICATION_QUERIES TABLE (Technical Query Threads)
 -- ---------------------------------------------------------------------
-CREATE TABLE clarification_queries (
+CREATE TABLE IF NOT EXISTS clarification_queries (
     id VARCHAR(100) PRIMARY KEY,
     sample_id VARCHAR(100) REFERENCES samples(id) ON DELETE CASCADE,
     subject VARCHAR(255) NOT NULL,
@@ -194,7 +194,7 @@ CREATE TABLE clarification_queries (
 -- ---------------------------------------------------------------------
 -- 10. SAMPLE_REQUESTS TABLE (Return & Discard Remnant Requests)
 -- ---------------------------------------------------------------------
-CREATE TABLE sample_requests (
+CREATE TABLE IF NOT EXISTS sample_requests (
     id VARCHAR(100) PRIMARY KEY,
     sample_id VARCHAR(100) REFERENCES samples(id) ON DELETE CASCADE,
     product VARCHAR(255),
@@ -209,7 +209,7 @@ CREATE TABLE sample_requests (
 -- ---------------------------------------------------------------------
 -- 11. USER_MANUALS TABLE (Standard Operating Procedures)
 -- ---------------------------------------------------------------------
-CREATE TABLE user_manuals (
+CREATE TABLE IF NOT EXISTS user_manuals (
     id BIGSERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     updated_by VARCHAR(100) DEFAULT 'Admin',
@@ -222,7 +222,7 @@ CREATE TABLE user_manuals (
 -- ---------------------------------------------------------------------
 -- 12. AUDIT_LOGS TABLE (System Activity Audit Trail)
 -- ---------------------------------------------------------------------
-CREATE TABLE audit_logs (
+CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGSERIAL PRIMARY KEY,
     time VARCHAR(100) NOT NULL,
     text TEXT NOT NULL,
@@ -235,18 +235,18 @@ CREATE TABLE audit_logs (
 -- =====================================================================
 -- INDEXES FOR SUB-MILLISECOND QUERY PERFORMANCE ON LARGE DATASETS
 -- =====================================================================
-CREATE INDEX idx_samples_status ON samples(status);
-CREATE INDEX idx_samples_testing_section ON samples(testing_section);
-CREATE INDEX idx_samples_assigned_engineer ON samples(assigned_engineer);
-CREATE INDEX idx_samples_date_received ON samples(date_received);
-CREATE INDEX idx_samples_priority ON samples(priority);
-CREATE INDEX idx_test_requests_sample_id ON test_requests(sample_id);
-CREATE INDEX idx_test_reports_sample_id ON test_reports(sample_id);
-CREATE INDEX idx_test_reports_report_number ON test_reports(report_number);
-CREATE INDEX idx_clarification_queries_sample_id ON clarification_queries(sample_id);
-CREATE INDEX idx_clarification_queries_status ON clarification_queries(status);
-CREATE INDEX idx_sample_requests_sample_id ON sample_requests(sample_id);
-CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_samples_status ON samples(status);
+CREATE INDEX IF NOT EXISTS idx_samples_testing_section ON samples(testing_section);
+CREATE INDEX IF NOT EXISTS idx_samples_assigned_engineer ON samples(assigned_engineer);
+CREATE INDEX IF NOT EXISTS idx_samples_date_received ON samples(date_received);
+CREATE INDEX IF NOT EXISTS idx_samples_priority ON samples(priority);
+CREATE INDEX IF NOT EXISTS idx_test_requests_sample_id ON test_requests(sample_id);
+CREATE INDEX IF NOT EXISTS idx_test_reports_sample_id ON test_reports(sample_id);
+CREATE INDEX IF NOT EXISTS idx_test_reports_report_number ON test_reports(report_number);
+CREATE INDEX IF NOT EXISTS idx_clarification_queries_sample_id ON clarification_queries(sample_id);
+CREATE INDEX IF NOT EXISTS idx_clarification_queries_status ON clarification_queries(status);
+CREATE INDEX IF NOT EXISTS idx_sample_requests_sample_id ON sample_requests(sample_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
 
 -- =====================================================================
 -- AUTO-UPDATE TRIGGER FUNCTION FOR UPDATED_AT TIMESTAMP
@@ -259,6 +259,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_samples_timestamp ON samples;
 CREATE TRIGGER update_samples_timestamp
 BEFORE UPDATE ON samples
 FOR EACH ROW
