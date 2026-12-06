@@ -1,15 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 
-// The publishable key is designed for browser use. Protect all data with RLS.
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://xapjceomplbjklksexuq.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tbqVoQAdWdShEfS7CO_erA_JL5cA9jN';
+// Never fall back to the existing NTB production project.
+// Configure a separate Supabase project through .env.local.
+const configuredUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const configuredKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+export const isSupabaseConfigured = Boolean(configuredUrl && configuredKey);
+
+const SUPABASE_URL = configuredUrl || 'https://not-configured.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = configuredKey || 'not-configured';
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
 export const supabaseConfig = {
-  url: SUPABASE_URL,
+  url: configuredUrl || '',
   isConfigured: isSupabaseConfigured
 };
