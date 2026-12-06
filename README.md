@@ -7,9 +7,13 @@ Independent development copy of the NTB Lab Portal, configured for the Supabase 
 - Supabase Auth and PostgreSQL
 - Supabase Row Level Security (RLS)
 
-## Supabase setup (required once)
+## Supabase setup (do not skip the compatibility check)
+The connected Supabase project already contains objects named `audit_logs` and `profiles`. `CREATE TABLE IF NOT EXISTS` does not reconcile their columns or constraints. **Do not run `supabase/schema.sql` until the existing database has been inspected and a compatible migration has been prepared.**
+
 1. Open the Supabase project: https://supabase.com/dashboard/project/xapjceomplbjklksexuq
-2. Open **SQL Editor**, create a query, paste the contents of `supabase/schema.sql`, and run it.
+2. Open **SQL Editor** and run `supabase/diagnose_existing_schema.sql`. This is a read-only report; it makes no database changes.
+3. Share the complete results for all seven query sections so the migration can be matched to the actual table columns, constraints, indexes, RLS policies, triggers, and functions.
+4. Only after the compatibility migration is prepared should you run it. Then create employee Auth users and matching profile rows.
 3. In **Authentication → Users**, create each employee account with the employee's official email and a temporary password.
 4. Copy each new user's UUID and add their employee profile from the SQL Editor. Example:
 
