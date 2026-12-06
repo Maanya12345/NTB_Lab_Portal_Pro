@@ -281,7 +281,7 @@ ALTER TABLE sample_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_manuals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 
--- Allow anonymous read/write access for portal operation
+-- No anonymous access is granted. The policies below require an authenticated, active portal profile.
 
 
 
